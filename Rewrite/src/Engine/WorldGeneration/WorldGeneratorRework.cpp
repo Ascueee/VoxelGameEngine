@@ -1,7 +1,8 @@
 #include <WorldGeneratorRework.hpp>
 
 std::unordered_map<glm::vec3, Chunk, Vec3Hash> WorldGeneratorRework::chunkCache;
-int WorldGeneratorRework::renderDistence = 12;
+std::vector<std::thread> WorldGeneratorRework::worldThreads;
+int WorldGeneratorRework::renderDistence = 20;
 int WorldGeneratorRework::chunkWidth = 16;
 int WorldGeneratorRework::chunkHeight = 256;
 int WorldGeneratorRework::voxelSize = 1;
@@ -10,7 +11,7 @@ WorldGeneratorRework::WorldGeneratorRework(){}
 //Need populate the cache for the world with VoxelGrids based on render distence
 //Then need to feed the chunk to terrain builder which will build the chunk based on the biome
 void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
-    std::cout << "---------------------- \n";
+    std::cout << "--------------------------------------\n";
     //Converts the anchor from world position to chunk positions
     glm::vec3 terrainPos = WorldPosToTerrainPos(anchorPos);
 
@@ -18,6 +19,10 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
     glm::vec3 terrainMaxBounds = glm::vec3(terrainPos.x + renderDistence, 0.0f, terrainPos.z + renderDistence);
     glm::vec3 terrainMinBounds = glm::vec3(terrainPos.x - renderDistence, 0.0f, terrainPos.z - renderDistence);
 
+    //for threading need to find out how many chunks each thread needs to handle
+    int threadMax = (renderDistence * renderDistence) / 3;
+    int currentThread = 0;
+    int chunkCounter = 0;
     //Generates the chunks inside the render distence
     for(int x = -renderDistence; x < renderDistence; x++){
         for(int z = -renderDistence; z < renderDistence; z++){
@@ -32,20 +37,23 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
                 std::cout << "[WorldGeneratorReWork] Chunk Already Loaded \n";
                 continue;
             }
-
+            
             //Creates chunk and adds it to the list
             Chunk chunk;
-
-            //Terrain generation pass this is where if the voxelgrid is not loaded yet the terrain gets generated
-            //the generation happens through a TerrainBuilder class
-            chunk.grid.SetDimensions(chunkWidth, chunkHeight, chunkWidth);
-            chunk.grid.SetWorldPosition(chunkWorldPosition);
-            chunk.grid.SetNeedUpdate(true);
-            chunk.chunkCollider = AABB(chunkWorldPosition, glm::vec3(chunk.grid.GetWidth(), chunk.grid.GetHeight(), chunk.grid.GetDepth()));
-            chunk = TerrainBuilder::GenerateTerrain(chunk);
             chunkCache.emplace(chunkWorldPosition, chunk);
         }
     }
+
+    for(auto& [chunkWorldPosition, chunk] : chunkCache){
+
+        if(worldThreads.size() >= 6){
+            JoinThreads();
+        }
+
+        worldThreads.emplace_back(&WorldGeneratorRework::GenerateChunk, chunkWorldPosition, std::ref(chunk));
+    }
+    JoinThreads(); 
+
 
     //Decoration pass
     for(auto& [chunkWorldPosition, chunk] : chunkCache){
@@ -57,8 +65,15 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
         //If the chunk is already built skip no generation needs to be done
         if(chunk.grid.GetNeedUpdate() == false)
             continue;
-        TerrainBuilder::TerrainDecorations(chunk);
+        
+        if(worldThreads.size() >= 6){
+            JoinThreads();
+        }
+
+        worldThreads.emplace_back(&TerrainBuilder::TerrainDecorations, std::ref(chunk));
     }
+
+    JoinThreads();
 
     //Generates the mesh of the chunk
     for(auto& [chunkWorldPosition, chunk] : chunkCache){
@@ -70,7 +85,6 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
         //If the chunk is already built skip no generation needs to be done
         if(chunk.grid.GetNeedUpdate() == false)
             continue;
-
         chunk.grid.GenerateMesh();
         Renderer::LoadMesh(*chunk.grid.GetTerrainMesh());
         DebugRenderer::LoadAABB(chunk.chunkCollider.GetMesh());
@@ -80,6 +94,29 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
             DebugRenderer::LoadAABB(chunk.aabbsInChunk[i].GetMesh());
         }
     }
+}
+
+
+void WorldGeneratorRework::GenerateChunk(glm::vec3 chunkWorldPos, Chunk& chunk){
+    //Terrain generation pass this is where if the voxelgrid is not loaded yet the terrain gets generated
+    //the generation happens through a TerrainBuilder class
+    chunk.grid.SetDimensions(chunkWidth, chunkHeight, chunkWidth);
+    chunk.grid.SetWorldPosition(chunkWorldPos);
+    chunk.grid.SetNeedUpdate(true);
+    chunk.chunkCollider = AABB(chunkWorldPos, glm::vec3(chunk.grid.GetWidth(), chunk.grid.GetHeight(), chunk.grid.GetDepth()));
+    chunk = TerrainBuilder::GenerateTerrain(chunk);   
+}
+
+void WorldGeneratorRework::GenerateMesh(Chunk& chunk){
+    chunk.grid.GenerateMesh();
+}
+
+void WorldGeneratorRework::JoinThreads(){
+    for (auto& thread : worldThreads)
+    {
+        thread.join();
+    }
+    worldThreads.clear();
 }
 
 void WorldGeneratorRework::GeometryPass(){
