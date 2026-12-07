@@ -2,6 +2,7 @@
     "name": "OakLeaves",
     "id": 11,
     "textureIds": [12,12,12,12,12,12],
-    "blockType": "Solid",
+    "blockType": "FoliageVoxel",
+    "blockMesh": "Cube",
     "cullable": true
 }

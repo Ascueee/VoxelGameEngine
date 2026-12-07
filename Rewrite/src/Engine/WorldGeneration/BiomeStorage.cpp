@@ -1,60 +1,69 @@
 #include <BiomeStorage.hpp>
 
-std::unordered_map<glm::vec2, Biome, Vec2Hash>  BiomeStorage::biomes;
+std::unordered_map<BiomeType, std::vector<Biome>> BiomeStorage::biomes;
 BiomeStorage::BiomeStorage(){}
 
 void BiomeStorage::Load(){
+    std::cout << "[Biome Storage] Loading \n";
     std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/Biomes";
+
 
    for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
         std::ifstream file(entry.path());
 
         if(!file.is_open()){
-            std::cout << "[Biome Storage] Failed to open file \n";
+            std::cout << "[Structure Storage] Failed to open file \n";
             continue;
         }
 
         nlohmann::json data;
         file >> data;
+        Biome biome;
+        
+        biome.SetName(data["name"].get<std::string>());
+        biome.SetType(data["type"].get<BiomeType>());
+        biome.SetTempreture(data["Climate"]["tempreture"].get<float>());
+        biome.SetVegitation(data["Climate"]["vegitation"].get<float>());
+        biome.SetBlockPallet(data["TerrainBlocks"]["blockPallet"].get<std::vector<int>>());
+        biome.SetDecorationPallet(data["TerrainBlocks"]["foliageBlocks"].get<std::unordered_map<std::string, int>>());
 
-        //TODO: CHANGE THIS LIKE STRUCTURE STOAGE AND MAKE IT SETTER FOR READABILITY
-        Biome biome = Biome(data["name"].get<std::string>(), data["WorldGeneration"]["biomeTemp"].get<float>(),
-         data["WorldGeneration"]["biomeWetness"].get<float>(), data["WorldGeneration"]["islandness"].get<int>(),
-          data["TerrainBlocks"]["blockPallet"].get<std::vector<int>>(), data["Decoration"]["foliageBlocks"].get<std::unordered_map<std::string, int>>());
-        biome.SetMountainess(data["WorldGeneration"]["mountainess"].get<float>());
-        biomes.emplace(glm::vec2(data["WorldGeneration"]["biomeTemp"].get<float>(),data["WorldGeneration"]["biomeWetness"].get<float>()), biome);
-        std::cout << "[Biome Storage] Loaded: " << data["name"].get<std::string>() << ", " 
-        << data["WorldGeneration"]["islandness"].get<int>() << "\n";
-   }
-}
-
-Biome* BiomeStorage::GetBiomeByName(std::string name){
-    for (auto& biome : biomes)
-    {
-        if (biome.second.GetName() == name)
-        {
-            return &biome.second;
+        if(biome.GetType() == BiomeType::Ocean){
+            biomes[BiomeType::Ocean].push_back(biome);
         }
+        else if(biome.GetType() == BiomeType::Coast){
+            biomes[BiomeType::Coast].push_back(biome);
+        }
+        else{
+            biomes[BiomeType::Island].push_back(biome);
+        }
+        std::cout << "[Biome Storage] loaded {" << biome.GetName() << "} \n";
     }
-
-    return nullptr;
 }
 
-Biome* BiomeStorage::GetBiomeByTempAndWetness(glm::vec2 tempAndWetness)
-{
+
+//Need to access the biome 
+Biome* BiomeStorage::GetBiome(BiomeType type, glm::vec2 climate){
+    auto it = biomes.find(type);
+
+    if (it == biomes.end() || it->second.empty())
+        return nullptr;
+
     Biome* closestBiome = nullptr;
     float closestDistance = FLT_MAX;
 
-    for (auto& biome : biomes)
+    for (Biome& biome : it->second)
     {
-        glm::vec2 currentTempAndWetness(biome.second.GetTemp(), biome.second.GetWetness());
+        glm::vec2 difference = climate - glm::vec2(
+            biome.GetTempreture(),
+            biome.GetVegitation()
+        );
 
-        float distance = glm::dot(currentTempAndWetness - tempAndWetness, currentTempAndWetness - tempAndWetness);
+        float distance = glm::dot(difference, difference);
 
         if (distance < closestDistance)
         {
             closestDistance = distance;
-            closestBiome = &biome.second;
+            closestBiome = &biome;
         }
     }
 

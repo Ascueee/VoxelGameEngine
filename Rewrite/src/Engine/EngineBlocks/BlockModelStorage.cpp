@@ -28,7 +28,7 @@ void BlockModelStorage::Load(){
             return;
         }
 
-        std::string modelName = entry.path().filename().string();
+        std::string modelName = entry.path().filename().stem().string();
 
         //Add A block mesh that represents the model
         models.emplace(modelName, BlockMesh());
@@ -36,7 +36,7 @@ void BlockModelStorage::Load(){
         //Now need to process the node and load it into the block model mesh
         ProcessNode(scene->mRootNode, scene, modelName);
         
-        std::cout << "[BlockModelStorage] Loaded Model {" << entry.path().filename().string() << "} \n";
+        std::cout << "[BlockModelStorage] Loaded Model {" << modelName << "} \n";
     }
 }
 
@@ -117,7 +117,7 @@ BlockMesh* BlockModelStorage::GetBlockModel(std::string modelName){
     {
         return &it->second;
     }
-
+    std::cout << "[Block Model Storage] Couldnt find mesh \n";
     return nullptr;
 }
 

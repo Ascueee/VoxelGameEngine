@@ -1,0 +1,17 @@
+{
+    "name": "Beach",
+    "type": "Coast",
+    "Climate":{
+        "tempreture": 50,
+        "vegitation": 30 
+    }, 
+    "TerrainBlocks":{
+        "blockPallet": [5,3],
+        "foliageBlocks":{
+            "0.1": 9
+        }
+    },
+    "Structures":{
+
+    }
+}

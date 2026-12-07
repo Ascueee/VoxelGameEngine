@@ -6,7 +6,6 @@ StructureStorage::StructureStorage(){}
 void StructureStorage::Load(){
     std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/Structures";
 
-
    for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
         std::ifstream file(entry.path());
 
@@ -22,9 +21,9 @@ void StructureStorage::Load(){
         structure.SetName(data["name"].get<std::string>());
         structure.SetWidth(data["Settings"]["width"].get<int>());
         structure.SetHeight(data["Settings"]["height"].get<int>());
-        structure.SetWoodId(data["Settings"]["woodId"].get<ushort>());
-        structure.SetLeavesId(data["Settings"]["leavesId"].get<ushort>());
-        structure.SetCanBranch(data["Trunk"]["canBranch"].get<bool>()); 
+        structure.SetCanBranch(data["Settings"]["canBranch"].get<bool>()); 
+        structure.SetWoodId(data["Trunk"]["woodId"].get<ushort>());
+        structure.SetLeavesId(data["Canopy"]["leavesId"].get<ushort>());
         structure.SetBlocks(data["Canopy"]["blocks"].get<std::unordered_map<std::string, ushort>>());
 
         structures.emplace(structure.GetName(), structure);

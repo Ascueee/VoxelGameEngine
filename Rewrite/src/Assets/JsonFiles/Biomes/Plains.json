@@ -1,17 +1,17 @@
 {
     "name": "Plains",
-    "WorldGeneration":{
-        "biomeTemp": 50,
-        "biomeWetness": 50,
-        "islandness": 50,
-        "mountainess": 100
-    },
+    "type": "Island",
+    "Climate":{
+        "tempreture": 50,
+        "vegitation": 30 
+    }, 
     "TerrainBlocks":{
-        "blockPallet": [7,3]
-    },
-    "Decoration":{
+        "blockPallet": [7,3],
         "foliageBlocks":{
-            "55.0": 8
+            "0.8": 8
         }
+    },
+    "Structures":{
+
     }
 }

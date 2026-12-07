@@ -1,0 +1,33 @@
+#pragma once
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+#include <Vector3Hash.hpp>
+#include <glm/glm.hpp>
+#include <VoxelGrid.hpp>
+#include <TerrainBuilder.hpp>
+#include <Renderer.hpp>
+#include <DebugRenderer.hpp>
+#include <AABB.hpp>
+
+struct Chunk{
+    VoxelGrid grid;
+    std::vector<AABB> aabbsInChunk;
+    AABB chunkCollider;
+};
+
+class WorldGeneratorRework{
+    public:
+        WorldGeneratorRework();
+        static void GenerateWorld(glm::vec3 anchorPos);
+        static void GeometryPass();
+        static void ForwardPass();
+        static VoxelGrid* GetChunk(glm::vec3 chunkWorldPos);
+    private:
+        static glm::vec3 WorldPosToTerrainPos(glm::vec3 worldPos);
+        static std::unordered_map<glm::vec3, Chunk, Vec3Hash> chunkCache;
+        static int renderDistence;
+        static int chunkWidth;
+        static int chunkHeight;
+        static int voxelSize;
+};
