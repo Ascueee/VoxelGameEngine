@@ -13,7 +13,11 @@ uniform sampler2D diffuse;
 
 void main()
 {
+    vec4 textureColor = texture(diffuse, uv);
+    
+    if(textureColor.a < 0.1)
+        discard;
     gPos = FragPos;
-    gDiffuse = texture(diffuse, uv).rgb;
+    gDiffuse = textureColor.rgb;
     gNormal = normal;
 }

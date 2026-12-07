@@ -2,6 +2,7 @@
     "name": "Grass",
     "id": 7,
     "textureIds": [7,6,6,6,6,6],
-    "blockType": "Solid",
+    "blockType": "SolidVoxel",
+    "blockMesh": "Cube",
     "cullable": true
 }

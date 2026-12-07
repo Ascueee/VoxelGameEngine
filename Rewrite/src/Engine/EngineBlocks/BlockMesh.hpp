@@ -2,7 +2,7 @@
 #include <Mesh.hpp>
 #include <iostream>
 #include <unordered_map>
-#include <Block.hpp>
+#include <Voxel.hpp>
 
 class BlockMesh{
     public:
@@ -10,7 +10,7 @@ class BlockMesh{
         void AddFace(std::string face, std::vector<unsigned int> indices);
         std::vector<float>& GetVertices();
         std::vector<unsigned int>& GetFaceIndices(std::string face);
-        std::vector<unsigned int>& GetFaceIndices(BlockFace face);
+        std::vector<unsigned int>& GetFaceIndices(VoxelFace face);
         std::unordered_map<std::string, std::vector<unsigned int>>& GetFaceMap();
     private:
         std::vector<float> vertices;

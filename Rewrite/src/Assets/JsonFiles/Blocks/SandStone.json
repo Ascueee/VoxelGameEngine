@@ -2,6 +2,7 @@
     "name": "SandStone",
     "id": 6,
     "textureIds": [5,5,5,5,5,5],
-    "blockType": "Solid",
+    "blockType": "SolidVoxel",
+    "blockMesh": "Cube",
     "cullable": true
 }

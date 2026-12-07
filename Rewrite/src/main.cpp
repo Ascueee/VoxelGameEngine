@@ -3,15 +3,14 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <Entity.hpp>
-#include <WorldGenerator.hpp>
+#include <WorldGeneratorRework.hpp>
 #include <BiomeStorage.hpp>
 #include <TextureAtlasStorage.hpp>
 #include <TextureStorage.hpp>
-#include <BlockStorage.hpp>
+#include <VoxelStorage.hpp>
 #include <BlockModelStorage.hpp>
 #include <ModelStorage.hpp>
 #include <DebugRenderer.hpp>
-#include <TreeBuilder.hpp>
 #include <StructureStorage.hpp>
 #include <InputManager.hpp>
 #include <ScriptStorage.hpp>
@@ -65,7 +64,7 @@ int main()
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetCursorPosCallback(window, InputManager::MousePosition);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
     // GLAD
     if (!gladLoadGLLoader(
@@ -80,28 +79,28 @@ int main()
 
     Renderer::Load();
     InputManager::Load(window);
-    //DebugRenderer::Load(&camera);
+    DebugRenderer::Load();
     
     TextureAtlasStorage::Load();
     TextureStorage::Load();
     ModelStorage::Load();
     ScriptStorage::Load();
     EntityStorage::Load();
+    VoxelStorage::Load();
+    
 
-    BlockStorage::Load();
+    //BlockStorage::Load();
     BiomeStorage::Load();
     BlockModelStorage::Load();
     StructureStorage::Load();
 
-    //World Generator Loads
-    TreeBuilder::Load();
-
     EntityStorage::LoadEntities();
 
     //divides the camera position by blockSize to keep the position consistant with the world
-    WorldGenerator::GenerateWorld(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position / 4.0f);
+    WorldGeneratorRework::GenerateWorld(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position);
 
     Renderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
+    DebugRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
     Renderer::LoadGBuffer();
 
     while (!glfwWindowShouldClose(window))
@@ -118,12 +117,12 @@ int main()
         EntityStorage::UpdateEntities();
 
         Renderer::InitializeGeometryPass();
-        WorldGenerator::GeometryPass(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position / 4.0f, fbWidth, fbHeight);
+        WorldGeneratorRework::GeometryPass();
         EntityStorage::GeometryPass();
         Renderer::DeferredPass(fbWidth, fbHeight);
 
         Renderer::InitializeForwardPass(fbWidth, fbHeight);
-        WorldGenerator::ForwardPass();
+        WorldGeneratorRework::ForwardPass();
         EntityStorage::ForwardPass();
 
         glfwSwapBuffers(window);

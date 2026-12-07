@@ -1,0 +1,17 @@
+{
+    "name": "Ocean",
+    "type": "Ocean",
+    "Climate":{
+        "tempreture": 30,
+        "vegitation": 70 
+    }, 
+    "TerrainBlocks":{
+        "blockPallet": [5,3],
+        "foliageBlocks":{
+            "0.9": 8
+        }
+    },
+    "Structures":{
+
+    }
+}

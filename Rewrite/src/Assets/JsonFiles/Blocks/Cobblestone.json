@@ -2,6 +2,7 @@
     "name": "Cobblestone",
     "id": 2,
     "textureIds": [1,1,1,1,1,1],
-    "blockType": "Solid",
+    "blockType": "SolidVoxel",
+    "blockMesh": "Cube",
     "cullable": true
 }

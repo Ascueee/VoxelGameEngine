@@ -1,11 +1,17 @@
 #include <DebugRenderer.hpp>
 
 Shader DebugRenderer::shader;
+CameraController* DebugRenderer::camera;
 DebugRenderer::DebugRenderer(){}
 
 void DebugRenderer::Load(){
     shader = Shader("/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/Shaders/Debug.vert",
         "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/Shaders/Debug.frag");
+}
+
+
+void DebugRenderer::SetCamera(CameraController* camera){
+    DebugRenderer::camera = camera;
 }
 
 //Load a cube mesh to represent an AABB
@@ -89,13 +95,14 @@ void DebugRenderer::DrawAABB(Mesh& mesh, AABB* aabb, glm::vec3 color){
 
     glm::mat4 model = glm::mat4(1.0f);
 
-    float blockSize = 4;
+    float blockSize = 1;
     model = glm::translate(model, center * blockSize);
     model = glm::scale(model, size * blockSize);
     
     //need to add new view with camera package 
+    shader.setMat4("view", camera->GetView());
+    shader.setMat4("projection", camera->GetProjection());
     shader.setMat4("model", model);
-
     shader.setVec3("color", color);
 
     glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);

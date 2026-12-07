@@ -1,226 +1,158 @@
 #include <TreeBuilder.hpp>
-#include "WorldGenerator.hpp"
+#include <WorldGeneratorRework.hpp>
 
-class WorldGenerator;
-
-FastNoise TreeBuilder::structureNoise;
 TreeBuilder::TreeBuilder(){}
 
-void TreeBuilder::Load(){
-    structureNoise.SetNoiseType(FastNoise::Perlin);
-    structureNoise.SetSeed(87654);
-    structureNoise.SetFrequency(3.0f);
-}
+void TreeBuilder::BuildTree(std::string treeName, Chunk& chunk, glm::vec3 voxelPos){
 
+    //Need to get what tree needs to be built from the storagee
+    //Then need to spawn the AABB to see if it collides with any other tree
+    TreeStructure* tree = StructureStorage::GetStructure(treeName);
 
-//Need to remake this so that its not dependent on the chunkPosition paramater get the chunk from the world block positions
-void TreeBuilder::InitializeStructure(float worldX, float worldY, float worldZ, glm::vec3 chunkPos){
-    //std::cout << "[Tree Builder] is it working \n";
-    //Get noise value
-    float treeNoise = ((structureNoise.GetNoise(50 * worldX, 50 * worldZ)));
-    worldX = worldX + treeNoise;
-    worldZ = worldZ + treeNoise;
+    glm::vec3 voxelWorldPos = voxelPos + chunk.grid.GetWorldPosition();
+    AABB treeCollider(voxelWorldPos, glm::vec3(tree->GetWidth(), tree->GetHeight(), tree->GetWidth()));
 
-    glm::vec3 blockPos = glm::vec3(worldX, worldY, worldZ);
-
-    //min distence need to be the width of the structure
-    TreeStructure* structure = StructureStorage::GetStructure("Oak Tree");
-    AABB structureAABB = AABB(blockPos, glm::vec3(12,40,12));
-
-    //need to get the chunks that are rendered from world generator
-    // to see if the structure collides with a chunk collider
-    //if the structure collides with the chunk collider 
-    //check if the structure collides with AABBs inside
-    //if it does dont build
-    //if it doesnt add the AABB to the chunk AABBs and BUILD TREE PROCEDURALLY
-    bool canBuild = true;
-    for(auto& chunk : WorldGenerator::GetChunks()){
-        //std::cout << "insideAABBs: " << chunk.second.GetChunkAABB()->insideAABBs.size() << "\n";
-        AABB* chunkAABB = &chunk.second.GetChunkAABB()->aabb;
-        if(chunkAABB->IsColliding(&structureAABB)){
-            for(auto& insideAABB : chunk.second.GetChunkAABB()->insideAABBs){
-                if(insideAABB.IsColliding(&structureAABB)){
-                    //std::cout << "[Tree Builder] Colliding with a structure in chunk\n";
-                    canBuild = false;
-                }
-            }
+    bool canSpawn = true;
+    //need to check if the collider collides with any other collider in the chunk if so dont add it
+    for(int i = 0; i < chunk.aabbsInChunk.size(); i++){
+        if(treeCollider.IsColliding(&chunk.aabbsInChunk[i])){
+            canSpawn = false;
         }
     }
 
-    //if a structure can be built go through the structure json and build each block 
-    if(canBuild){
-        for(auto& chunk : WorldGenerator::GetChunks()){
-            AABB& chunkAABB = chunk.second.GetChunkAABB()->aabb;
-            if(chunkAABB.IsColliding(&structureAABB)){
-                chunk.second.GetChunkAABB()->insideAABBs.push_back(structureAABB);
-                AABB& back = chunk.second.GetChunkAABB()->insideAABBs.back();
-                //DebugRenderer::LoadAABB(back.GetMesh());
-            }
-        }
-
-        BuildTree(blockPos, structure->GetHeight(), structure);
+    //if its not colliding with any other collider start building the tree structure
+    if(canSpawn == true){
+        chunk.aabbsInChunk.push_back(treeCollider);
+        BuildTrunk(chunk, tree, voxelPos);
     }
 }
 
-//this controls the procedural tree generation
-//Needs to be a recursive function that builds each block
-//TODO COMBINE BUILD BRANCH AND BUILD TREE TO ONE METHOD TO MAKE IT READABLE AND SIMPLER
-//ALSO ADD BUILD CANOPY TO ADD LEAVES
-void TreeBuilder::BuildTree(glm::vec3 blockPos, int trunkLength, TreeStructure* structure){
+//This is where the base of the tree will be built
+//Also the branches can be randomly selected
+void TreeBuilder::BuildTrunk(Chunk& chunk, TreeStructure* tree, glm::vec3 voxelPos){
 
     std::random_device rd;
     std::mt19937 gen(rd());
+    std::uniform_int_distribution<> heightDist(tree->GetHeight() - 4, tree->GetHeight());
 
-    std::uniform_int_distribution<int> distrib(1, 8);
-    int randomNum = distrib(gen);
+    int randomHeight = heightDist(gen);
 
-    int width = 16;
-    if(trunkLength < 0)
-        return;
-    
-    //blockPos is in worldPosition need to convert it to a chunkPos
-    //using chunkPos get chunk from the dictionary
-    //then add the wood trunk block to the chunk
-    
-    glm::ivec3 currentChunk((int)floor(blockPos.x / 16.0f), 0, (int)floor(blockPos.z / 16.0f));
-    glm::vec3 chunkOrigin = glm::vec3(currentChunk.x * 16, 0.0f, currentChunk.z * 16);
-    glm::vec3 worldBlockPos = (blockPos + glm::vec3(0,1,0));
-    glm::vec3 localBlockPos = worldBlockPos - chunkOrigin;
+    //need to place a trunk block until it reaches tree height
+    for(int i = 0; i < randomHeight; i++){
 
-    int x = (int)localBlockPos.x;
-    int y = (int)localBlockPos.y;
-    int z = (int)localBlockPos.z;
+        int voxelIndex = voxelPos.x + chunk.grid.GetWidth() * (voxelPos.z + chunk.grid.GetDepth() * (voxelPos.y + i));
+        chunk.grid.GetVoxels()[voxelIndex] = tree->GetWoodBlockId();
 
-    int blockIndex = x + (z * width) + ((y) * width * width);
-    Chunk* chunk = WorldGenerator::GetChunk(chunkOrigin);
-    if(chunk != nullptr)
-        WorldGenerator::GetChunk(chunkOrigin)->GetBlocks()[blockIndex] = 10;
-    
-    //after placing the trunk block check to see if the trunk can branch
-    TreeRules rules;
-    if(trunkLength < 13 && trunkLength > 3){
-        if(randomNum == 3){
-            rules = TreeRules::GORIGHT;
+        if(i == randomHeight - 1){
+            BuildCanopy(chunk, tree, glm::vec3(voxelPos.x, voxelPos.y + i, voxelPos.z));
         }
-        else if(randomNum == 4){
-            rules = TreeRules::GOLEFT;
-        }
-        else if(randomNum == 6){
-            rules = TreeRules::GOFORWARD;
-        }
-        else if(randomNum == 7){
-            rules = TreeRules::GOBACK;
-        }
+        else if(i > 3 && i <= randomHeight - 2 && tree->GetCanBranch()){
+            //will build a branch to the right
+            std::uniform_int_distribution<> branchDist(0, 100);
 
-        BuildBranch(worldBlockPos, rules, structure->GetCanBranch(), structure->GetWidth(), structure);
+            int randomBranch = branchDist(gen);
+
+            glm::vec3 branchRoot(voxelPos.x, voxelPos.y + i, voxelPos.z);
+
+            if(randomBranch < 60){
+                continue;
+            }
+
+            if(randomBranch < 70){
+                BuildBranch(chunk, tree, branchRoot, glm::vec3(1, 0, 0));
+            }
+            else if(randomBranch < 80){
+                BuildBranch(chunk, tree, branchRoot, glm::vec3(-1, 0, 0));
+            }
+            else if(randomBranch < 90){
+                BuildBranch(chunk, tree, branchRoot, glm::vec3(0, 0, 1));
+            }
+            else{
+                BuildBranch(chunk, tree, branchRoot, glm::vec3(0, 0, -1));
+            }
+        }
     }
-
-    trunkLength = trunkLength - 1;
-
-    if(trunkLength == 0){
-        BuildCanopy(worldBlockPos, structure);
-    }
-
-    BuildTree(worldBlockPos, trunkLength, structure);
 }
 
-void TreeBuilder::BuildBranch(glm::vec3 blockPos, TreeRules rules, bool canBuildBranch, int branchLength, TreeStructure* structure){
+void TreeBuilder::BuildBranch(Chunk& chunk, TreeStructure* tree, glm::vec3 rootPos, glm::vec3 direction){
+    for(int i = 0; i <= tree->GetWidth(); i++){
 
-    if(branchLength < 0)
-        return;
+        glm::vec3 branchPos = rootPos + (float(i) * direction);
+        VoxelGrid* structureChunk;
+        //Need to get neighbour chunk to place block
+        glm::vec3 chunkOffSet(0, 0, 0);
 
+        if(i == tree->GetWidth()){
+            BuildCanopy(chunk, tree, branchPos);
+            continue;
+        }
 
-    int width = 16;
-    glm::vec3 worldBlockPos;
+        if(branchPos.x >= chunk.grid.GetWidth()){
+            chunkOffSet.x = 16;
+        }
+        else if(branchPos.x < 0){
+            chunkOffSet.x = -16;
+        }
+  
+        if(branchPos.z >= chunk.grid.GetDepth()){
+            chunkOffSet.z = 16;
+        }
+        else if(branchPos.z < 0){
+            chunkOffSet.z = -16;
+        }
 
-    if(rules == TreeRules::GORIGHT){
-        worldBlockPos = (blockPos + glm::vec3(1,0,0));   
-        rules = TreeRules::GORIGHT;
+        if(chunkOffSet.x != 0 || chunkOffSet.z != 0){
+            structureChunk = WorldGeneratorRework::GetChunk(chunk.grid.GetWorldPosition() + chunkOffSet);
+            branchPos -= chunkOffSet;
+        }
+        else{
+            structureChunk = &chunk.grid;
+        }
+
+        int voxelIndex = branchPos.x + structureChunk->GetWidth() * (branchPos.z + structureChunk->GetDepth() * (branchPos.y));
+        structureChunk->GetVoxels()[voxelIndex] = tree->GetWoodBlockId();
     }
-    else if(rules == TreeRules::GOLEFT){
-        worldBlockPos = (blockPos + glm::vec3(-1,0,0));   
-        rules = TreeRules::GOLEFT;
-    }
-    else if(rules == TreeRules::GOFORWARD){
-        worldBlockPos = (blockPos + glm::vec3(0,0,1));
-        rules = TreeRules::GOFORWARD;
-    }
-    else if(rules == TreeRules::GOBACK){
-        worldBlockPos = (blockPos + glm::vec3(0,0,-1));
-        rules = TreeRules::GOBACK;
-    }
-    else{
-        worldBlockPos = (blockPos + glm::vec3(0,1,0));
-        rules = TreeRules::GOUP;
-    }
-    
-    glm::ivec3 currentChunk((int)floor(worldBlockPos.x / 16.0f), 0, (int)floor(worldBlockPos.z / 16.0f));
-    glm::vec3 chunkOrigin = glm::vec3(currentChunk.x * 16, 0.0f, currentChunk.z * 16);
-    glm::vec3 localBlockPos = worldBlockPos - chunkOrigin;
-
-    int x = (int)localBlockPos.x;
-    int y = (int)localBlockPos.y;
-    int z = (int)localBlockPos.z;
-
-    int blockIndex = x + (z * width) + ((y) * width * width);
-    Chunk* chunk = WorldGenerator::GetChunk(chunkOrigin);
-    if(chunk != nullptr)
-        WorldGenerator::GetChunk(chunkOrigin)->GetBlocks()[blockIndex] = 10;
-    branchLength = branchLength - 1;
-
-    //if its the last branch build canopy of the tree
-    //the canopy will be taken from the json
-    //need to decide if the branch can go up and call BuildBranch in the up direction
-    std::random_device rd;
-    std::mt19937 gen(rd());
-
-    std::uniform_int_distribution<int> distrib(1, 5);
-    int randomNum = distrib(gen);
-    
-    std::uniform_int_distribution<int> distribTwo(1, 8);
-    randomNum = distrib(gen);
-
-    if(randomNum == 3 && canBuildBranch == true){
-        canBuildBranch = false;
-        //starts a new branch
-        BuildBranch(worldBlockPos, TreeRules::GOUP, structure->GetWidth(), canBuildBranch, structure);
-    }
-
-    if(branchLength == 0){
-        //std::cout << "[Tree Builder] building canopy \n";
-        BuildCanopy(worldBlockPos, structure);
-    }
-    
-    BuildBranch(worldBlockPos, rules, canBuildBranch, branchLength, structure);
 }
 
-//using the tree json file build the canopy based on the block pattern saved
-//the canopys origin block will be placed on top of the last trunk block or branch block
-//TODO:: MAKE THIS USE SHAPES AGMORITHIMCLY, SINE FOR (wimping willow like trees), spheres, squares)
-void TreeBuilder::BuildCanopy(glm::vec3 rootPos, TreeStructure* structure){
-    //go through all the structure blocks and add offsets to the root block and add it to the chunk
-    //the root block will be used to add all of the offsets to it which will give the location in the chunk to place the block
-    for(auto& [offSet, blockId] : structure->GetBlocks()){
-        std::stringstream ss(offSet);
+void TreeBuilder::BuildCanopy(Chunk& chunk, TreeStructure* tree, glm::vec3 rootPos){
 
-        int offSetX, offSetY, offSetZ;
-        char comma1, comma2;
-        ss >> offSetX >> comma1 >> offSetY >> comma2 >> offSetZ;
+    //itterate through each canopy block and place them inside the chunk
+    //need to check if the block goes outside the current chunk get the neighbour chunk and add it
+    for (const auto& [position, blockID] : tree->GetBlocks())
+    {
+        std::stringstream ss(position);
+        VoxelGrid* structureChunk;
+        float x, y, z;
+        char comma;
+        ss >> x >> comma >> y >> comma >> z;
+        glm::vec3 leafVoxelPos = glm::vec3(x, y, z) + rootPos;
 
-        //now place the block
-        glm::vec3 worldBlockPos = rootPos + glm::vec3(offSetX, offSetY, offSetZ);
-        glm::ivec3 currentChunk((int)floor(worldBlockPos.x / 16.0f), 0, (int)floor(worldBlockPos.z / 16.0f));
-        glm::vec3 chunkOrigin = glm::vec3(currentChunk.x * 16, 0.0f, currentChunk.z * 16);
-        glm::vec3 localBlockPos = worldBlockPos - chunkOrigin;
-        int width = 16;
+        //Need to get neighbour chunk to place block
+        glm::vec3 chunkOffSet(0, 0, 0);
 
-        int x = (int)localBlockPos.x;
-        int y = (int)localBlockPos.y;
-        int z = (int)localBlockPos.z;
+        if(leafVoxelPos.x >= chunk.grid.GetWidth()){
+            chunkOffSet.x = 16;
+        }
+        else if(leafVoxelPos.x < 0){
+            chunkOffSet.x = -16;
+        }
+  
+        if(leafVoxelPos.z >= chunk.grid.GetDepth()){
+            chunkOffSet.z = 16;
+        }
+        else if(leafVoxelPos.z < 0){
+            chunkOffSet.z = -16;
+        }
 
-        int blockIndex = x + (z * width) + ((y) * width * width);
-        Chunk* chunk = WorldGenerator::GetChunk(chunkOrigin);
-        if(chunk != nullptr)
-            WorldGenerator::GetChunk(chunkOrigin)->GetBlocks()[blockIndex] = structure->GetLeavesId();
+        if(chunkOffSet.x != 0 || chunkOffSet.z != 0){
+            structureChunk = WorldGeneratorRework::GetChunk(chunk.grid.GetWorldPosition() + chunkOffSet);
+            leafVoxelPos -= chunkOffSet;
+        }
+        else{
+            structureChunk = &chunk.grid;
+        }
+
+        int voxelIndex = leafVoxelPos.x + structureChunk->GetWidth() * (leafVoxelPos.z + structureChunk->GetDepth() * (leafVoxelPos.y));
+        structureChunk->GetVoxels()[voxelIndex] = tree->GetLeavesId();
     }
 }

@@ -1,33 +1,36 @@
 #include "Biome.hpp"
 
-Biome::Biome(std::string name, float biomeTemp, float biomeWetness, int islandAndContinent,
-             std::vector<int> blockPallet, std::unordered_map<std::string, int> decorationPallet){
+Biome::Biome(){}
+
+void Biome::SetName(std::string name){
     this->name = name;
-    this->temp = biomeTemp;
-    this->wetness = biomeWetness;
-    this->islandness = islandAndContinent;
+}
+
+void Biome::SetType(BiomeType type){
+    this->type = type;
+}
+
+void Biome::SetTempreture(float tempreture){
+    this->tempreture = tempreture;
+}
+
+void Biome::SetVegitation(float wetness){
+    this->vegitation = wetness;
+}
+
+void Biome::SetBlockPallet(std::vector<int> blockPallet){
     this->blockPallet = blockPallet;
+}
+
+void Biome::SetDecorationPallet(std::unordered_map<std::string, int> decorationPallet){
     this->decorationPallet = decorationPallet;
 }
-
-void Biome::SetMountainess(float mountainess){
-    this->mountainess = mountainess;
+float Biome::GetTempreture(){
+    return tempreture;
 }
 
-float Biome::GetIslandness(){
-    return islandness;
-}
-
-float Biome::GetMountainess(){
-    return mountainess;
-}
-
-float Biome::GetTemp(){
-    return temp;
-}
-
-float Biome::GetWetness(){
-    return wetness;
+float Biome::GetVegitation(){
+    return vegitation;
 }
 
 std::vector<int> Biome::GetBlockPallet(){
@@ -35,9 +38,8 @@ std::vector<int> Biome::GetBlockPallet(){
 }
 
 unsigned int Biome::GetDecorationBlock(float foliageNoise){
-
     unsigned int closestBlock = 0;
-    float closestDistance = 2.0f; // how close the noise has to be to a key to spawn it
+    float closestDistance = 0.25f;
 
     for(const auto& entry : decorationPallet){
         float distance = std::abs(std::stof(entry.first) - foliageNoise);
@@ -49,6 +51,10 @@ unsigned int Biome::GetDecorationBlock(float foliageNoise){
     return closestBlock;
 }
 
-std::string& Biome::GetName(){
+std::string Biome::GetName(){
     return name;
+}
+
+BiomeType Biome::GetType(){
+    return type;
 }

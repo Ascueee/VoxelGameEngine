@@ -82,19 +82,19 @@ add_executable(A_Pirates_Tale
     src/Engine/EngineBlocks/TextureAtlas.cpp
     src/Engine/EngineBlocks/Material.cpp
     src/Engine/EngineBlocks/ModelStorage.cpp
+    src/Engine/EngineBlocks/VoxelGrid.cpp
+    src/Engine/EngineBlocks/Voxel.cpp
+    src/Engine/EngineBlocks/VoxelStorage.cpp
+    src/Engine/EngineBlocks/BlockMesh.cpp
+    src/Engine/EngineBlocks/BlockModelStorage.cpp
     
-    src/Engine/WorldGeneration/Chunk.cpp
-    src/Engine/WorldGeneration/WorldGenerator.cpp
+    src/Engine/WorldGeneration/WorldGeneratorRework.cpp
     src/Engine/WorldGeneration/BiomeStorage.cpp
-    src/Engine/WorldGeneration/BlockStorage.cpp
-    src/Engine/WorldGeneration/BlockModelStorage.cpp
-    src/Engine/WorldGeneration/BlockEvents.cpp
     src/Engine/WorldGeneration/StructureStorage.cpp
-    src/Engine/WorldGeneration/TreeBuilder.cpp
     src/Engine/WorldGeneration/Biome.cpp
-    src/Engine/WorldGeneration/Block.cpp
-    src/Engine/WorldGeneration/BlockMesh.cpp
     src/Engine/WorldGeneration/TreeStructure.cpp
+    src/Engine/WorldGeneration/TerrainBuilder.cpp
+    src/Engine/WorldGeneration/TreeBuilder.cpp
 
     src/Engine/EngineBlocks/Packages/CameraController.cpp
     

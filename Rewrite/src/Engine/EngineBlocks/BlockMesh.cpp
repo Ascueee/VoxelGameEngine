@@ -13,18 +13,18 @@ std::vector<unsigned int>& BlockMesh::GetFaceIndices(std::string face){
     return faceIndices.at(face);
 }
 
-std::vector<unsigned int>& BlockMesh::GetFaceIndices(BlockFace face){
-    if(face == BlockFace::TOP)
+std::vector<unsigned int>& BlockMesh::GetFaceIndices(VoxelFace face){
+    if(face == VoxelFace::TOPFACE)
         return faceIndices.at("Top");
-    else if(face == BlockFace::BOTTOM)
+    else if(face == VoxelFace::BOTTOMFACE)
         return faceIndices.at("Bottom");
-    else if(face == BlockFace::RIGHT)
+    else if(face == VoxelFace::RIGHTFACE)
         return faceIndices.at("Right");
-    else if(face == BlockFace::LEFT)
+    else if(face == VoxelFace::LEFTFACE)
         return faceIndices.at("Left");
-    else if(face == BlockFace::FRONT)
+    else if(face == VoxelFace::FRONTFACE)
         return faceIndices.at("Front");
-    else if(face == BlockFace::BACK)
+    else if(face == VoxelFace::BACKFACE)
         return faceIndices.at("Back");
     else{
         return faceIndices.at("Top");

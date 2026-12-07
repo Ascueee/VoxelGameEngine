@@ -2,6 +2,7 @@
     "name": "Air",
     "id": 0,
     "textureIds": [0,0,0,0,0,0],
-    "blockType": "Air",
+    "blockType": "AirVoxel",
+    "blockMesh": "Cube",
     "cullable": false
 }

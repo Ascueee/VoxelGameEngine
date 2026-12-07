@@ -124,10 +124,9 @@ void Renderer::GeometryPassChunk(Mesh& mesh, glm::vec3 position){
     glBindVertexArray(mesh.GetVAO());
     geometryPass.Use();
 
-    float blockSize = 4;
     glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(model, position * blockSize);
-    model = glm::scale(model, glm::vec3(blockSize));
+    model = glm::translate(model, position);
+    model = glm::scale(model, glm::vec3(1));
 
     //set texture
     glActiveTexture(GL_TEXTURE0);
@@ -200,9 +199,9 @@ void Renderer::DeferredPass(float screenWidth, float screenHeight){
     renderPass.setVec3("dirLight.specular", glm::vec3(0.8f));
 
     renderPass.setVec3("pointLights[0].position", camera->position);
-    renderPass.setVec3("pointLights[0].ambient", 0.05f, 0.05f, 0.05f);
+    renderPass.setVec3("pointLights[0].ambient", 0.01f, 0.01f, 0.01f);
     renderPass.setVec3("pointLights[0].diffuse", 0.01f, 0.01f, 0.01f);
-    renderPass.setVec3("pointLights[0].specular", 0.5f, 0.5f, 0.5f);
+    renderPass.setVec3("pointLights[0].specular", 0.1f, 0.1f, 0.1f);
     renderPass.setFloat("pointLights[0].constant", 1.0f);
     renderPass.setFloat("pointLights[0].linear", 0.0f);
     renderPass.setFloat("pointLights[0].quadratic", 0.0f);
@@ -226,10 +225,9 @@ void Renderer::ForwardPassChunk(Mesh& mesh, glm::vec3 position){
 
     //set up the shader here
     forwardPass.Use();
-    float blockSize = 4;
     glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(model, position * blockSize);
-    model = glm::scale(model, glm::vec3(blockSize));
+    model = glm::translate(model, position);
+    model = glm::scale(model, glm::vec3(1));
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, TextureAtlasStorage::GetTexture("BaseAtlas")->GetHandle());

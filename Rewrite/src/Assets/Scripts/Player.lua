@@ -8,7 +8,7 @@ function Load(entity)
     print "[Script]Loading the script..."
 
     --modifies transform package
-    entity.transform.position = Vector3.new(1000, 400, 30)
+    entity.transform.position = Vector3.new(1000, 110, 30)
     entity.transform.scale = Vector3.new(0.01, 0.01, 0.01)
     entity.transform.rotation = Quaternion.new(1, 0, 0, 0)
 
