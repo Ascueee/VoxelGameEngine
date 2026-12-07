@@ -27,7 +27,7 @@ class TerrainBuilder{
     private:
         static int baseTerrainHeight;
         static int baseWaterHeight;
-        static BiomeType currentBiomeType;
+        static thread_local BiomeType currentBiomeType;
         static FastNoise tempreture;
         static FastNoise vegitation;
         static FastNoise decoration;

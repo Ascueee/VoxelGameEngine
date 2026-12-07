@@ -1,4 +1,5 @@
 #include <iostream>
+#include <thread>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -75,6 +76,9 @@ int main()
         glfwTerminate();
         return -1;
     }
+
+    unsigned int threads = std::thread::hardware_concurrency();
+    std::cout << "[Main] Hardware threads {" << threads << "} \n";
     glEnable(GL_DEPTH_TEST);
 
     Renderer::Load();

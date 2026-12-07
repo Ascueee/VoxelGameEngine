@@ -8,7 +8,7 @@ FastNoise TerrainBuilder::islandness;
 FastNoise TerrainBuilder::errosion;
 FastNoise TerrainBuilder::decoration;
 FastNoise TerrainBuilder::treePlacement;
-BiomeType TerrainBuilder::currentBiomeType;
+thread_local BiomeType TerrainBuilder::currentBiomeType;
 int TerrainBuilder::baseTerrainHeight = 50;
 int TerrainBuilder::baseWaterHeight = 70;
 TerrainBuilder::TerrainBuilder(){}
@@ -48,7 +48,7 @@ void TerrainBuilder::Load(){
 
     treePlacement.SetNoiseType(FastNoise::Perlin);
     treePlacement.SetSeed(12345 + 1900);
-    treePlacement.SetFrequency(0.1);
+    treePlacement.SetFrequency(0.01);
 }
 
 //will use noise to generate the terrain depending on the biome and noise generated based on the chunk world pos

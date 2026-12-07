@@ -14,7 +14,7 @@ function Load(entity)
 
     --sets entity model
     entity.modelController.model = modelStorage:GetModel("PlayerModel")
-    entity.modelController.model:GetMesh("Ch36").texture = textureStorage:GetTexture("PlayerSkin")
+    entity.modelController.model:GetMesh("Ch36").texture = textureStorage:GetTexture("Error")
     --creates a material because base material is empty
 end
 
