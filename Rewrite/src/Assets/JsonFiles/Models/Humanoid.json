@@ -1,0 +1,7 @@
+{
+    "name": "Humanoid",
+    "path": "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/Models/Humanoid.fbx",
+    "Animation Settings":{
+        "rig": "HumanoidRig"
+    }
+}

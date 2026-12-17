@@ -11,11 +11,17 @@
 #include <VoxelStorage.hpp>
 #include <BlockModelStorage.hpp>
 #include <ModelStorage.hpp>
+#include <RigStorage.hpp>
 #include <DebugRenderer.hpp>
 #include <StructureStorage.hpp>
 #include <InputManager.hpp>
 #include <ScriptStorage.hpp>
 #include <sol/sol.hpp>
+#include <GBuffer.hpp>
+#include <ChunkRenderer.hpp>
+#include <EntityRenderer.hpp>
+#include <AnimationStorage.hpp>
+#include <Animator.hpp>
 
 //Packages
 #include <Transform.hpp>
@@ -53,7 +59,7 @@ int main()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 #endif
 
-    GLFWwindow* window = glfwCreateWindow( 1280, 720, "A Pirates Tale", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1280, 720, "A Pirates Tale", nullptr, nullptr);
 
     if (!window)
     {
@@ -81,19 +87,22 @@ int main()
     std::cout << "[Main] Hardware threads {" << threads << "} \n";
     glEnable(GL_DEPTH_TEST);
 
-    Renderer::Load();
+    GBuffer deferredBuffer;
+
     InputManager::Load(window);
+    ChunkRenderer::Load();
+    EntityRenderer::Load();
     DebugRenderer::Load();
     
     TextureAtlasStorage::Load();
     TextureStorage::Load();
+    RigStorage::Load();
+    AnimationStorage::Load();
     ModelStorage::Load();
     ScriptStorage::Load();
     EntityStorage::Load();
-    VoxelStorage::Load();
-    
 
-    //BlockStorage::Load();
+    VoxelStorage::Load();
     BiomeStorage::Load();
     BlockModelStorage::Load();
     StructureStorage::Load();
@@ -103,12 +112,19 @@ int main()
     //divides the camera position by blockSize to keep the position consistant with the world
     WorldGeneratorRework::GenerateWorld(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position);
 
-    Renderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
+    ChunkRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
+    EntityRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
     DebugRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
-    Renderer::LoadGBuffer();
+    deferredBuffer.Load();
 
+    float lastFrameTime = (float)glfwGetTime();
     while (!glfwWindowShouldClose(window))
     {
+
+        float currentTime = (float)glfwGetTime();
+        float deltaTime = currentTime - lastFrameTime;
+        lastFrameTime = currentTime;
+
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, true);
 
@@ -118,16 +134,20 @@ int main()
         int fbWidth, fbHeight;
         glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
 
+
+        Animator::UpdateDeltaTime(deltaTime);
         EntityStorage::UpdateEntities();
 
-        Renderer::InitializeGeometryPass();
+        //Deferred rendering pass through deferred buffer
+        deferredBuffer.InitializeGBuffer();
         WorldGeneratorRework::GeometryPass();
         EntityStorage::GeometryPass();
-        Renderer::DeferredPass(fbWidth, fbHeight);
+        deferredBuffer.RenderQuadToScreen(EntityStorage::GetEntity("Player")->GetPackage<CameraController>(), fbWidth, fbHeight);
+        deferredBuffer.UnBindBuffer(fbWidth, fbHeight);
 
-        Renderer::InitializeForwardPass(fbWidth, fbHeight);
-        WorldGeneratorRework::ForwardPass();
-        EntityStorage::ForwardPass();
+        //TODO::FORWARD PASS(GLASS / WATER)
+        //WorldGeneratorRework::ForwardPass();
+        //EntityStorage::ForwardPass();
 
         glfwSwapBuffers(window);
         glfwPollEvents();

@@ -14,6 +14,7 @@ void Mesh::SetTexture(Texture* texture){
     this->texture = texture;
 }
 
+
 Texture* Mesh::GetTexture(){
     return texture;
 }

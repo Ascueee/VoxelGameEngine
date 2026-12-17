@@ -5,9 +5,12 @@
 #include <Model.hpp>
 #include <filesystem>
 #include <fstream>
+#include <nlohmann/json.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <RigStorage.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 class ModelStorage{
     public:
