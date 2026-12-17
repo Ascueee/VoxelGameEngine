@@ -2,13 +2,15 @@
 #include <iostream>
 #include <unordered_map>
 #include <Entity.hpp>
-#include <Renderer.hpp>
 #include <ScriptStorage.hpp>
+#include <EntityRenderer.hpp>
 
 #include <Transform.hpp>
 #include <CameraController.hpp>
 #include <ModelController.hpp>
 #include <ScriptController.hpp>
+#include <AnimationController.hpp>
+#include <Animator.hpp>
 
 
 //This class will keep all the entities in the engine

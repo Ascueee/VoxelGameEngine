@@ -8,6 +8,7 @@ void BlockModelStorage::Load(){
     std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/BlockModels";
     Assimp::Importer modelImporter;
 
+    std::cout << "-------------------- \n";
     for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
 
         if(!entry.is_regular_file()){
@@ -38,6 +39,8 @@ void BlockModelStorage::Load(){
         
         std::cout << "[BlockModelStorage] Loaded Model {" << modelName << "} \n";
     }
+
+    std::cout << "-------------------- \n";
 }
 
 void BlockModelStorage::ProcessNode(aiNode *node, const aiScene *scene, std::string modelName){

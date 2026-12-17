@@ -1,6 +1,5 @@
 #pragma once
 #include <Mesh.hpp>
-#include <glad/glad.h>
 #include <BlockModelStorage.hpp>
 #include <Shader.h>
 #include <AABB.hpp>

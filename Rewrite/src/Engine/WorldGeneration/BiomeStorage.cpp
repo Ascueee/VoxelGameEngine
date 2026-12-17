@@ -5,7 +5,7 @@ BiomeStorage::BiomeStorage(){}
 
 void BiomeStorage::Load(){
     std::cout << "[Biome Storage] Loading \n";
-    std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/Biomes";
+    std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/WorldGeneration/Biomes";
 
 
    for (const auto& entry : std::filesystem::directory_iterator(folderPath)){

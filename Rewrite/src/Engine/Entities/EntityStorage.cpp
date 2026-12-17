@@ -6,6 +6,7 @@ EntityStorage::EntityStorage(){}
 void EntityStorage::Load(){
     std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/Entities";
     
+    std::cout << "-------------------- \n";
     for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
         std::ifstream file(entry.path());
         if(!file.is_open()){
@@ -34,8 +35,13 @@ void EntityStorage::Load(){
                 entity.AddPackage<ScriptController>();
                 entity.GetPackage<ScriptController>()->script = ScriptStorage::GetScript(data["script"]);
             }
+            else if(package == "AnimationController"){
+                entity.AddPackage<AnimationController>();
+            }
         }
     }
+    
+    std::cout << "-------------------- \n";
 }
 
 //This is where the entities will get ready for the engine
@@ -48,7 +54,7 @@ void EntityStorage::LoadEntities(){
         if(entity.GetPackage<ModelController>() != nullptr){
 
             for(auto& [name, node] : *entity.GetPackage<ModelController>()->model->GetNodes()){
-                Renderer::LoadMesh(node.mesh);
+                EntityRenderer::LoadMesh(node.mesh);
             }
         }
     }
@@ -59,7 +65,19 @@ void EntityStorage::UpdateEntities(){
         if(entity.GetPackage<ScriptController>() != nullptr){
             entity.GetPackage<ScriptController>()->script->Update(&entity);
         }
+        
+        //Needs to happen after scripts because scripts can change animations
+        //Need to check if the animatorcontroller runAnimation is true
+        //Then need to run the animation through animator
+
+        if(entity.GetPackage<AnimationController>() != nullptr){
+            AnimationController* controller = entity.GetPackage<AnimationController>();
+            Animator::Animate(controller, controller->currentAnimation);
+        }
+        
     }
+
+
 }
 
 void EntityStorage::GeometryPass(){
@@ -68,7 +86,8 @@ void EntityStorage::GeometryPass(){
             for(auto& [name, node] : *entity.GetPackage<ModelController>()->model->GetNodes()){
                 if(node.mesh.GetTexture() == nullptr)
                     continue;
-                Renderer::GeometryPassEntity(node.mesh, entity.GetPackage<Transform>(), node.mesh.GetTexture());
+                
+                EntityRenderer::GeometryPass(node.mesh, entity.GetPackage<Transform>(), node.mesh.GetTexture(), entity.GetPackage<AnimationController>());
             }
         }
     }
@@ -80,7 +99,7 @@ void EntityStorage::ForwardPass(){
             for(auto& [name, node] : *entity.GetPackage<ModelController>()->model->GetNodes()){
                 if(node.mesh.GetTexture() == nullptr)
                     continue;
-                Renderer::ForwardPassEntity(node.mesh, entity.GetPackage<Transform>(), node.mesh.GetTexture());
+                //Renderer::ForwardPassEntity(node.mesh, entity.GetPackage<Transform>(), node.mesh.GetTexture());
             }
         }
     }

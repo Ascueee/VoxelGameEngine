@@ -1,5 +1,5 @@
 {
     "name": "Player",
-    "packages": ["Transform", "ModelController", "CameraController", "ScriptController", "MaterialPackage"],
+    "packages": ["Transform", "ModelController", "CameraController", "ScriptController", "MaterialPackage", "AnimationController"],
     "script": "Player"
 }

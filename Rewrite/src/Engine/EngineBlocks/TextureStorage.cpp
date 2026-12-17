@@ -6,6 +6,9 @@ TextureStorage::TextureStorage(){}
 
 void TextureStorage::Load(){
     std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/BaseTextures";
+
+    std::cout << "-------------------- \n";
+
     for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
         std::ifstream file(entry.path());
 
@@ -61,6 +64,8 @@ void TextureStorage::Load(){
 
         std::cout << "[TextureAtlas Storage] Loading {" << data["name"].get<std::string>() << "} \n";
     }
+
+    std::cout << "-------------------- \n";
 }
 
 Texture* TextureStorage::GetTexture(std::string name){

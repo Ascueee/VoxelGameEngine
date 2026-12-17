@@ -8,6 +8,7 @@ class Mesh{
         std::vector<float>& GetVertices();
         std::vector<unsigned int>& GetIndices();
         void SetTexture(Texture* texture);
+        void SetIsRigged(bool isRigged);
         Texture* GetTexture();
         unsigned int& GetVBO();
         unsigned int& GetVAO();

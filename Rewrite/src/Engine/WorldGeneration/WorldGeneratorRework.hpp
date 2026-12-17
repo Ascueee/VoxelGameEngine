@@ -8,8 +8,8 @@
 #include <glm/glm.hpp>
 #include <VoxelGrid.hpp>
 #include <TerrainBuilder.hpp>
-#include <Renderer.hpp>
 #include <DebugRenderer.hpp>
+#include <ChunkRenderer.hpp>
 #include <AABB.hpp>
 
 struct Chunk{

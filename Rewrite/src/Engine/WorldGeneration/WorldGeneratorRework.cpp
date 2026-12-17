@@ -2,7 +2,7 @@
 
 std::unordered_map<glm::vec3, Chunk, Vec3Hash> WorldGeneratorRework::chunkCache;
 std::vector<std::thread> WorldGeneratorRework::worldThreads;
-int WorldGeneratorRework::renderDistence = 20;
+int WorldGeneratorRework::renderDistence = 12;
 int WorldGeneratorRework::chunkWidth = 16;
 int WorldGeneratorRework::chunkHeight = 256;
 int WorldGeneratorRework::voxelSize = 1;
@@ -46,7 +46,7 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
 
     for(auto& [chunkWorldPosition, chunk] : chunkCache){
 
-        if(worldThreads.size() >= 6){
+        if(worldThreads.size() >= 7){
             JoinThreads();
         }
 
@@ -66,7 +66,7 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
         if(chunk.grid.GetNeedUpdate() == false)
             continue;
         
-        if(worldThreads.size() >= 6){
+        if(worldThreads.size() >= 7){
             JoinThreads();
         }
 
@@ -86,7 +86,8 @@ void WorldGeneratorRework::GenerateWorld(glm::vec3 anchorPos){
         if(chunk.grid.GetNeedUpdate() == false)
             continue;
         chunk.grid.GenerateMesh();
-        Renderer::LoadMesh(*chunk.grid.GetTerrainMesh());
+        ChunkRenderer::LoadMesh(*chunk.grid.GetTerrainMesh());
+        //Renderer::LoadMesh(*chunk.grid.GetTerrainMesh());
         DebugRenderer::LoadAABB(chunk.chunkCollider.GetMesh());
 
         //REMEMBER DELETE LATER
@@ -121,13 +122,14 @@ void WorldGeneratorRework::JoinThreads(){
 
 void WorldGeneratorRework::GeometryPass(){
     for(auto& [chunkWorldPosition, chunk] : chunkCache){
-        Renderer::GeometryPassChunk(*chunk.grid.GetTerrainMesh(), chunkWorldPosition);
+        ChunkRenderer::GeometryPass(*chunk.grid.GetTerrainMesh(), chunkWorldPosition);
+        //Renderer::GeometryPassChunk(*chunk.grid.GetTerrainMesh(), chunkWorldPosition);
     }   
 }
 
 void WorldGeneratorRework::ForwardPass(){
     for(auto& [chunkWorldPosition, chunk] : chunkCache){
-        Renderer::ForwardPassChunk(*chunk.grid.GetTerrainMesh(), chunkWorldPosition);
+        //Renderer::ForwardPassChunk(*chunk.grid.GetTerrainMesh(), chunkWorldPosition);
         DebugRenderer::DrawAABB(chunk.chunkCollider.GetMesh(), &chunk.chunkCollider, glm::vec3(1, 0, 0));
 
         for(int i = 0; i < chunk.aabbsInChunk.size(); i++){

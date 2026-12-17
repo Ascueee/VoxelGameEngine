@@ -68,25 +68,35 @@ add_executable(A_Pirates_Tale
     src/Engine/Entities/ScriptStorage.cpp
     src/Engine/Entities/EntityStorage.cpp
     src/Engine/Entities/Script.cpp
-    src/Engine/Entities/Model.cpp
 
-    src/Engine/EngineBlocks/Renderer.cpp
     src/Engine/EngineBlocks/InputManager.cpp
-    src/Engine/EngineBlocks/Mesh.cpp
+    src/Engine/EngineBlocks/Renderer/Mesh.cpp
+    src/Engine/EngineBlocks/Renderer/ChunkRenderer.cpp
+    src/Engine/EngineBlocks/Renderer/EntityRenderer.cpp
+    src/Engine/EngineBlocks/Renderer/GBuffer.cpp
     src/Engine/EngineBlocks/AABB.cpp
-    src/Engine/EngineBlocks/DebugRenderer.cpp
+    src/Engine/EngineBlocks/Renderer/DebugRenderer.cpp
     src/Engine/EngineBlocks/TextureAtlasStorage.cpp
     src/Engine/EngineBlocks/TextureStorage.cpp
-    src/Engine/EngineBlocks/Shader.cpp
+    src/Engine/EngineBlocks/Renderer/Shader.cpp
     src/Engine/EngineBlocks/Texture.cpp
     src/Engine/EngineBlocks/TextureAtlas.cpp
-    src/Engine/EngineBlocks/Material.cpp
+    src/Engine/EngineBlocks/Renderer/Material.cpp
     src/Engine/EngineBlocks/ModelStorage.cpp
+    src/Engine/EngineBlocks/Model.cpp
     src/Engine/EngineBlocks/VoxelGrid.cpp
     src/Engine/EngineBlocks/Voxel.cpp
     src/Engine/EngineBlocks/VoxelStorage.cpp
     src/Engine/EngineBlocks/BlockMesh.cpp
     src/Engine/EngineBlocks/BlockModelStorage.cpp
+    src/Engine/EngineBlocks/Animation/Rig.cpp
+    src/Engine/EngineBlocks/Animation/RigStorage.cpp
+    src/Engine/EngineBlocks/Animation/Animation.cpp
+    src/Engine/EngineBlocks/Animation/Animation.cpp
+    src/Engine/EngineBlocks/Animation/AnimationStorage.cpp
+    src/Engine/EngineBlocks/Animation/Animator.cpp
+    src/Engine/EngineBlocks/Animation/BoneTrack.cpp
+
     
     src/Engine/WorldGeneration/WorldGeneratorRework.cpp
     src/Engine/WorldGeneration/BiomeStorage.cpp
@@ -105,6 +115,8 @@ target_include_directories(A_Pirates_Tale PRIVATE
     libs/fastnoise
     src/Engine/EngineBlocks
     src/Engine/EngineBlocks/Packages
+    src/Engine/EngineBlocks/Animation
+    src/Engine/EngineBlocks/Renderer
     src/Engine/WorldGeneration
     src/Engine/Entities
     ${LUA_INCLUDE_DIR}
@@ -128,6 +140,7 @@ if(APPLE)
 
     target_compile_definitions(A_Pirates_Tale PRIVATE
         GL_SILENCE_DEPRECATION
+        GLFW_INCLUDE_NONE
     )
 
 elseif(WIN32)

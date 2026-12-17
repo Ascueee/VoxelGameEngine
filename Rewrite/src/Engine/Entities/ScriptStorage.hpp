@@ -6,6 +6,7 @@
 #include <Script.hpp>
 #include <unordered_map>
 #include <Transform.hpp>
+#include <AnimationController.hpp>
 #include <CameraController.hpp>
 #include <EntityStorage.hpp>
 #include <InputManager.hpp>

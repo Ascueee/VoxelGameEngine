@@ -5,7 +5,10 @@ VoxelStorage::VoxelStorage(){}
 
 void VoxelStorage::Load(){
 
-    std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/Blocks";
+    std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/JsonFiles/WorldGeneration/Blocks";
+
+    std::cout << "-------------------- \n";
+
     for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
         std::ifstream file(entry.path());
 
@@ -30,6 +33,8 @@ void VoxelStorage::Load(){
         std::cout << "[Voxel Storage] Loading {" << voxel.GetName() << "} \n";
     }
 
+    
+    std::cout << "-------------------- \n";
 }
 
 Voxel* VoxelStorage::GetVoxel(unsigned int id){

@@ -16,6 +16,7 @@ void ScriptStorage::Load(){
         "AddModelController",[](Entity& e){e.AddPackage<ModelController>();},
         "transform", sol::property([](Entity& e){ return e.GetPackage<Transform>();}),
         "modelController", sol::property([](Entity& e){ return e.GetPackage<ModelController>();}),
+        "animationController", sol::property([](Entity& e){ return e.GetPackage<AnimationController>();}),
         "camera", sol::property([](Entity& e){ return e.GetPackage<CameraController>();})
     );
 
@@ -42,6 +43,7 @@ void ScriptStorage::Load(){
         }
     );
 
+    //need to add animator to play animations in script
 
     luaReader.new_usertype<glm::vec3>(
         "Vector3",
@@ -78,7 +80,8 @@ void ScriptStorage::Load(){
         "Model",
         sol::constructors<Model()>(),
         "AddMesh", &Model::AddMesh,
-        "GetMesh", [](Model& model, std::string name) -> Mesh* {return model.GetMesh(name);}
+        "GetMesh", [](Model& model, std::string name) -> Mesh* {return model.GetMesh(name);},
+        "GetRig", [](Model& model) -> std::string {return model.GetRigName();}
     );
 
     luaReader.new_usertype<Mesh>(
@@ -102,6 +105,19 @@ void ScriptStorage::Load(){
         "model", sol::property([](ModelController& controller)-> Model* { return controller.model;}, [](ModelController& controller, Model* model) {controller.model = model;})
     );
 
+    luaReader.new_usertype<AnimationController>(
+        "AnimationController",
+        sol::constructors<AnimationController()>(),
+        "currentAnimation", sol::property(
+            [](AnimationController& controller){ return controller.currentAnimation; },
+            [](AnimationController& controller, std::string animationName){ controller.currentAnimation = animationName; }
+        ),
+        "rigName", sol::property(
+            [](AnimationController& controller){ return controller.rigName; },
+            [](AnimationController& controller, std::string rigName){ controller.rigName = rigName; }
+        )
+    );
+
     luaReader.new_usertype<CameraController>(
         "Camera",
         sol::constructors<CameraController()>(),
@@ -110,6 +126,9 @@ void ScriptStorage::Load(){
 
 
     std::string folderPath = "/Users/hayyan/Desktop/Repos/CPPEngine/Rewrite/src/Assets/Scripts";
+
+    std::cout << "-------------------- \n";
+    
     for (const auto& entry : std::filesystem::directory_iterator(folderPath)){
         std::ifstream file(entry.path());
 
@@ -128,6 +147,8 @@ void ScriptStorage::Load(){
         std::cout << "[Script Storage] Loading script {" << entry.path().stem().string() << "} \n";
         scripts.emplace(entry.path().stem().string(), script);
     }
+
+    std::cout << "-------------------- \n";
 }
 
 Script* ScriptStorage::GetScript(std::string name){
