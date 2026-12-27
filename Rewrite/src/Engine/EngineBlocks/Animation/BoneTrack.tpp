@@ -7,5 +7,6 @@ int BoneTrack::GetKeyIndex(const std::vector<Key>& keys, float time){
             return i;
         }
     }
+    
     return (int)keys.size() - 2;
 }

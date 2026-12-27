@@ -17,22 +17,16 @@ void Animator::Animate(AnimationController* controller, std::string animationNam
     controller->currentAnimation = currentAnimation->GetName();
     controller->animationTime += deltaTime * currentAnimation->GetDuration();
 
+    //Loops animation when it gets to the end of the animation
     float duration = currentAnimation->GetDuration();
     if(duration > 0.0f && controller->animationTime >= duration){
         controller->animationTime = fmod(controller->animationTime, duration);
     }
 
+    //Checks if the anmation controller has been resized for its current rig
     if(controller->finalBoneMatrices.empty()){
         controller->finalBoneMatrices.resize(currentRig->GetBoneCount(), glm::mat4(1.0f));
         controller->globslMatrices.resize(currentRig->GetBoneCount(), glm::mat4(1.0f));
-    }
-
-    static int frame = 0;
-    if(frame++ % 60 == 0){
-        std::cout << "[Anim] dt=" << deltaTime
-                << " ticksPerSec=" << currentAnimation->GetTicksPerSecond()
-                << " duration=" << currentAnimation->GetDuration()
-                << " time=" << controller->animationTime << "\n";
     }
 
     //Need to move the animation time up from the currentanimation with delta time
@@ -48,10 +42,6 @@ void Animator::Animate(AnimationController* controller, std::string animationNam
     RunAnimation(controller, AnimationStorage::GetAnimation(controller->currentAnimation),  glm::mat4(1.0f), currentRig->GetRoot(), currentRig->GetName(), deltaTime);
 }
 
-static void UpdateDeltaTime(float deltaTime){
-
-}
-
 void Animator::RunAnimation(AnimationController* controller, Animation* animation, glm::mat4 parentGlobal, Bone* bone, std::string rigName, float deltaTime){
     Rig& rig = *RigStorage::GetRig(rigName);
     //std::cout << "[Run Animation] running animation on {" << bone->name "} \n";
@@ -64,12 +54,15 @@ void Animator::RunAnimation(AnimationController* controller, Animation* animatio
     }
     else{
         float time = controller->animationTime;
+
+        //TODO::ANIMATION BLENDING WHEN ANIMATION CHANGES
+        //ALSO NEED TO IMPLEMENT ANIMATION GRAPH TO CHECK IF TRANSITIONS ARE HAPPENING
+        //Need to get the current boneTrack from the currentAnimation
+        //Then need to get the first frame of the next Animation bonetrack
+        //After getting the bone tracks need to use a blend factor to blend the positions, rotation, and scale
+        //Then need to create the local matrix so I dont need to lerp two matrices you lerp before constructing
+
         local = glm::translate(glm::mat4(1.0f), track->GetPosition(time)) * glm::mat4_cast(track->GetRotation(time)) * glm::scale(glm::mat4(1.0f), track->GetScale(time));
-        
-        // // float time = 0.0f;                                  
-        // // local = glm::translate(glm::mat4(1.0f), track->GetPosition(time))
-        // //     * glm::mat4_cast(track->GetRotation(time))
-        // //     * glm::scale(glm::mat4(1.0f), track->GetScale(time));
     }
 
 

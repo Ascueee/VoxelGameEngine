@@ -4,7 +4,7 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <Entity.hpp>
-#include <WorldGeneratorRework.hpp>
+#include <WorldGeneratorThread.hpp>
 #include <BiomeStorage.hpp>
 #include <TextureAtlasStorage.hpp>
 #include <TextureStorage.hpp>
@@ -38,6 +38,12 @@
 static void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
+}
+
+void GenerateWorld(){
+    //std::cout << "[World Gen Thread] in world gen thread \n";
+
+    WorldGeneratorThread::GenerateWorld();
 }
 
 int main()
@@ -89,6 +95,7 @@ int main()
 
     GBuffer deferredBuffer;
 
+    //Loads all the systems initial data
     InputManager::Load(window);
     ChunkRenderer::Load();
     EntityRenderer::Load();
@@ -109,24 +116,27 @@ int main()
 
     EntityStorage::LoadEntities();
 
-    //divides the camera position by blockSize to keep the position consistant with the world
-    WorldGeneratorRework::GenerateWorld(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position);
+    WorldGeneratorThread::SetAnchorPos(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position);
+    WorldGeneratorThread::Load();
+    WorldGeneratorThread::StartGeneratorThread();
 
     ChunkRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
     EntityRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
     DebugRenderer::SetCamera(EntityStorage::GetEntity("Player")->GetPackage<CameraController>());
     deferredBuffer.Load();
 
+    //worldGeneration.join();
+
     float lastFrameTime = (float)glfwGetTime();
     while (!glfwWindowShouldClose(window))
     {
-
         float currentTime = (float)glfwGetTime();
         float deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
 
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, true);
+
 
         glClearColor(0.2f, 0.4f, 0.8f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -138,23 +148,26 @@ int main()
         Animator::UpdateDeltaTime(deltaTime);
         EntityStorage::UpdateEntities();
 
+        //Updates the world positions anchor to generate new chunks around it
+        WorldGeneratorThread::SetAnchorPos(EntityStorage::GetEntity("Player")->GetPackage<Transform>()->position);
+
         //Deferred rendering pass through deferred buffer
+        WorldGeneratorThread::LoadChunkMeshes();
         deferredBuffer.InitializeGBuffer();
-        WorldGeneratorRework::GeometryPass();
         EntityStorage::GeometryPass();
+        WorldGeneratorThread::GeometryPass();
         deferredBuffer.RenderQuadToScreen(EntityStorage::GetEntity("Player")->GetPackage<CameraController>(), fbWidth, fbHeight);
         deferredBuffer.UnBindBuffer(fbWidth, fbHeight);
-
-        //TODO::FORWARD PASS(GLASS / WATER)
-        //WorldGeneratorRework::ForwardPass();
-        //EntityStorage::ForwardPass();
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
+
+    WorldGeneratorThread::JoinGeneratorThread();
 
     glfwDestroyWindow(window);
     glfwTerminate();
 
     return 0;
 }
+

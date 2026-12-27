@@ -6,6 +6,7 @@
 #include <TreeBuilder.hpp>
 #include <BiomeStorage.hpp>
 #include <Biome.hpp>
+#include <Spline.hpp>
 
 enum Stage{
     TERRAINSHAPE,
@@ -13,14 +14,13 @@ enum Stage{
     WATER,
 };
 
-
-struct Chunk;
+class Chunk;
 
 class TerrainBuilder{
     public:
         TerrainBuilder();
         static void Load();
-        static Chunk GenerateTerrain(Chunk& chunk);
+        static void GenerateTerrain(Chunk& chunk);
         static void TerrainShape(Chunk& chunk);
         static void TerrainDecorations(Chunk& chunk);
         static void TerrainWaterLevel(Chunk& chunk);
@@ -35,4 +35,8 @@ class TerrainBuilder{
         static FastNoise mountainess;
         static FastNoise islandness;
         static FastNoise errosion;
+        static Spline spline;
+        static std::vector<float> islandessLookUp;
+        static std::vector<float> mountainessLookUp;
+
 };

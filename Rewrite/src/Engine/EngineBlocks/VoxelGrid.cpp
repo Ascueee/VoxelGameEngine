@@ -1,5 +1,5 @@
 #include <VoxelGrid.hpp>
-#include "WorldGeneratorRework.hpp"
+#include "WorldGeneratorThread.hpp"
 VoxelGrid::VoxelGrid(){}
 
 
@@ -75,7 +75,7 @@ void VoxelGrid::GenerateMesh(){
             }
         }
         else{
-            VoxelGrid* neighbourChunk = WorldGeneratorRework::GetChunk(worldPosition + glm::vec3(width, 0, 0));
+            VoxelGrid* neighbourChunk = WorldGeneratorThread::GetChunk(worldPosition + glm::vec3(width, 0, 0));
             //Need to get the block on the very edge
             unsigned int neighbourBlock = 0 + width * (voxelZ + width * voxelY);
             if(VoxelStorage::GetVoxel(neighbourChunk->GetVoxels()[neighbourBlock])->GetType() == VoxelType::AIRVOXEL 
@@ -93,9 +93,9 @@ void VoxelGrid::GenerateMesh(){
             }
         }
         else{
-            VoxelGrid* neighbourChunk = WorldGeneratorRework::GetChunk(glm::vec3(worldPosition.x, worldPosition.y, worldPosition.z) - glm::vec3(width, 0, 0));
+            VoxelGrid* neighbourChunk = WorldGeneratorThread::GetChunk(worldPosition - glm::vec3(width, 0, 0));
             //Need to get the block on the very edge
-            unsigned int neighbourBlock = depth + width * (voxelZ + width * voxelY);
+            unsigned int neighbourBlock = (width - 1) + width * (voxelZ + width * voxelY);
             if(VoxelStorage::GetVoxel(neighbourChunk->GetVoxels()[neighbourBlock])->GetType() == VoxelType::AIRVOXEL 
             || VoxelStorage::GetVoxel(voxels[neighbourBlock])->GetType() == VoxelType::FOLIAGEVOXEL){
                 BuildMesh(blockMesh, currentVoxel->GetId(), glm::vec3(voxelX, voxelY, voxelZ), VoxelFace::LEFTFACE);
@@ -111,9 +111,9 @@ void VoxelGrid::GenerateMesh(){
             }
         }
         else{
-            VoxelGrid* neighbourChunk = WorldGeneratorRework::GetChunk(worldPosition + glm::vec3(0, 0, depth));
+            VoxelGrid* neighbourChunk = WorldGeneratorThread::GetChunk(worldPosition + glm::vec3(0, 0, depth));
             //Need to get the block on the very edge
-            unsigned int neighbourBlock = voxelX + width * (depth + width * voxelY);
+            unsigned int neighbourBlock = voxelX + width * (0 + width * voxelY);
             if(VoxelStorage::GetVoxel(neighbourChunk->GetVoxels()[neighbourBlock])->GetType() == VoxelType::AIRVOXEL 
             || VoxelStorage::GetVoxel(voxels[neighbourBlock])->GetType() == VoxelType::FOLIAGEVOXEL){
                 BuildMesh(blockMesh, currentVoxel->GetId(), glm::vec3(voxelX, voxelY, voxelZ), VoxelFace::FRONTFACE);
@@ -129,9 +129,9 @@ void VoxelGrid::GenerateMesh(){
         }
         else{
             //need to get the neighbour chunk and check if the block in that chunk is air
-            VoxelGrid* neighbourChunk = WorldGeneratorRework::GetChunk(worldPosition - glm::vec3(0, 0, depth));
+            VoxelGrid* neighbourChunk = WorldGeneratorThread::GetChunk(worldPosition - glm::vec3(0, 0, depth));
             //Need to get the block on the very edge
-            unsigned int neighbourBlock = voxelX + width * (0 + width * voxelY);
+            unsigned int neighbourBlock = voxelX + width * ((depth - 1) + width * voxelY);
             if(VoxelStorage::GetVoxel(neighbourChunk->GetVoxels()[neighbourBlock])->GetType() == VoxelType::AIRVOXEL 
             || VoxelStorage::GetVoxel(voxels[neighbourBlock])->GetType() == VoxelType::FOLIAGEVOXEL){
                 BuildMesh(blockMesh, currentVoxel->GetId(), glm::vec3(voxelX, voxelY, voxelZ), VoxelFace::BACKFACE);
@@ -195,6 +195,7 @@ glm::vec3 VoxelGrid::GetWorldPosition(){
 bool VoxelGrid::GetNeedUpdate(){
     return needUpdate;
 }
+
 
 std::vector<std::uint32_t>& VoxelGrid::GetVoxels(){
     return voxels;

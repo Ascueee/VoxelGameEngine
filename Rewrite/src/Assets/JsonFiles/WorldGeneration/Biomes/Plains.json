@@ -6,7 +6,7 @@
         "vegitation": 30 
     }, 
     "TerrainBlocks":{
-        "blockPallet": [7,3],
+        "blockPallet": [7,1,3],
         "foliageBlocks":{
             "0.8": 8
         }
