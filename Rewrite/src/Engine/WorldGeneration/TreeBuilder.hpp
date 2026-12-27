@@ -4,7 +4,7 @@
 #include <sstream>
 #include <string>
 
-struct Chunk;
+class Chunk;
 
 class TreeBuilder{
     public:

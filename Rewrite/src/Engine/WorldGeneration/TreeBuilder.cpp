@@ -1,5 +1,5 @@
 #include <TreeBuilder.hpp>
-#include <WorldGeneratorRework.hpp>
+#include <WorldGeneratorThread.hpp>
 
 TreeBuilder::TreeBuilder(){}
 
@@ -102,7 +102,7 @@ void TreeBuilder::BuildBranch(Chunk& chunk, TreeStructure* tree, glm::vec3 rootP
         }
 
         if(chunkOffSet.x != 0 || chunkOffSet.z != 0){
-            structureChunk = WorldGeneratorRework::GetChunk(chunk.grid.GetWorldPosition() + chunkOffSet);
+            structureChunk = WorldGeneratorThread::GetChunk(chunk.grid.GetWorldPosition() + chunkOffSet);
             branchPos -= chunkOffSet;
         }
         else{
@@ -145,7 +145,7 @@ void TreeBuilder::BuildCanopy(Chunk& chunk, TreeStructure* tree, glm::vec3 rootP
         }
 
         if(chunkOffSet.x != 0 || chunkOffSet.z != 0){
-            structureChunk = WorldGeneratorRework::GetChunk(chunk.grid.GetWorldPosition() + chunkOffSet);
+            structureChunk = WorldGeneratorThread::GetChunk(chunk.grid.GetWorldPosition() + chunkOffSet);
             leafVoxelPos -= chunkOffSet;
         }
         else{

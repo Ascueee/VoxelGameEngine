@@ -96,9 +96,9 @@ add_executable(A_Pirates_Tale
     src/Engine/EngineBlocks/Animation/AnimationStorage.cpp
     src/Engine/EngineBlocks/Animation/Animator.cpp
     src/Engine/EngineBlocks/Animation/BoneTrack.cpp
+    src/Engine/EngineBlocks/Math/Spline.cpp
 
-    
-    src/Engine/WorldGeneration/WorldGeneratorRework.cpp
+    src/Engine/WorldGeneration/WorldGeneratorThread.cpp
     src/Engine/WorldGeneration/BiomeStorage.cpp
     src/Engine/WorldGeneration/StructureStorage.cpp
     src/Engine/WorldGeneration/Biome.cpp
@@ -116,6 +116,7 @@ target_include_directories(A_Pirates_Tale PRIVATE
     src/Engine/EngineBlocks
     src/Engine/EngineBlocks/Packages
     src/Engine/EngineBlocks/Animation
+    src/Engine/EngineBlocks/Math
     src/Engine/EngineBlocks/Renderer
     src/Engine/WorldGeneration
     src/Engine/Entities

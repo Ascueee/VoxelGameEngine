@@ -11,8 +11,8 @@ class AnimationController : public Package{
         std::string currentAnimation;
         std::string rigName;
         bool playAnimation = false;
-        
-        float animationTime;
+        float animationTime = 0.0f;
+        float animationBlendAmount = 0.0f;
         std::vector<glm::mat4> globslMatrices;
         std::vector<glm::mat4> finalBoneMatrices;
 };  
