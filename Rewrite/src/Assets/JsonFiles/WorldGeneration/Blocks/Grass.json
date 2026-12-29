@@ -1,8 +1,9 @@
 {
     "name": "Grass",
     "id": 7,
-    "textureIds": [7,6,6,6,6,6],
+    "textureIds": [2,1,1,1,1,1],
     "blockType": "SolidVoxel",
     "blockMesh": "Cube",
     "cullable": true
 }
+

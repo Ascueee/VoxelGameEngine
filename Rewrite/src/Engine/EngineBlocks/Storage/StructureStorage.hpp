@@ -6,6 +6,17 @@
 #include <StructureStorage.hpp>
 #include <nlohmann/json.hpp>
 
+
+enum StructureType{
+    FOLIAGESTRUCTURE,
+    STRUCTURE
+};
+NLOHMANN_JSON_SERIALIZE_ENUM(StructureType, {
+    {StructureType::FOLIAGESTRUCTURE, "FoliageStructure"},
+    {StructureType::STRUCTURE, "Structure"}
+});
+
+
 class StructureStorage{
     public:
         StructureStorage();

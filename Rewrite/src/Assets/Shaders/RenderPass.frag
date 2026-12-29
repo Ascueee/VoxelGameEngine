@@ -19,13 +19,14 @@ struct PointLight{
     vec3 diffuse;
     vec3 specular;
 };
-#define NR_POINT_LIGHTS 1
+#define MAX_POINT_LIGHTS 1
 
 uniform sampler2D gPosition;
 uniform sampler2D gDiffuse;
 uniform sampler2D gNormal;
 uniform DirectionalLight dirLight;
-uniform PointLight pointLights[NR_POINT_LIGHTS];
+uniform PointLight pointLights[MAX_POINT_LIGHTS];
+uniform int amountOfPointLights;
 
 uniform vec3 viewPos;
 
@@ -44,7 +45,7 @@ void main(){
     vec3 viewDir = normalize(viewPos - fragPos);
 
     vec3 result = CalcDirectionalLights(dirLight, normal, viewDir, diffuse);
-    for(int i = 0; i < NR_POINT_LIGHTS; i++)
+    for(int i = 0; i < MAX_POINT_LIGHTS; i++)
         result += CalcPointLight(pointLights[i], normal, fragPos, viewDir, diffuse);  
 
     FragColor = vec4(result, 1.0);

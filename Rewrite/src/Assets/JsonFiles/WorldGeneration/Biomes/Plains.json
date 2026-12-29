@@ -12,6 +12,8 @@
         }
     },
     "Structures":{
-
+        "StructureList": {
+            "FoliageStructure": "Oak Tree"
+        }
     }
 }

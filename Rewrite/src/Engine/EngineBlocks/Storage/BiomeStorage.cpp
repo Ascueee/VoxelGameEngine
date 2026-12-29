@@ -12,7 +12,7 @@ void BiomeStorage::Load(){
         std::ifstream file(entry.path());
 
         if(!file.is_open()){
-            std::cout << "[Structure Storage] Failed to open file \n";
+            std::cout << "[Biome Storage] Failed to open file \n";
             continue;
         }
 

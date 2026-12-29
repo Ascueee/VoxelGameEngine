@@ -1,7 +1,7 @@
 {
     "name": "DeadBush",
     "id": 9,
-    "textureIds": [9,9,9,9,9,9],
+    "textureIds": [11,11,11,11,11,11],
     "blockType": "FoliageVoxel",
     "blockMesh": "Grass",
     "cullable": false

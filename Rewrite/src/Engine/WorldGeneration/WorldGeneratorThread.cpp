@@ -29,6 +29,7 @@ void WorldGeneratorThread::StartGeneratorThread(){
 void WorldGeneratorThread::RunGeneratorThread(){
     while(isRunningThread == true){
         GenerateWorld();
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 }
 

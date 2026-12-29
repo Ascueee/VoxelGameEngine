@@ -5,6 +5,8 @@
 #include <Mesh.hpp>
 #include <Shader.h>
 #include <CameraController.hpp>
+#include <PointLight.hpp>
+#include <DirectionalLight.hpp>
 
 struct RenderQuad{
     std::vector<float> quadVertices = {

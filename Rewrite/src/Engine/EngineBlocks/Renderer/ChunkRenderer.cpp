@@ -51,7 +51,7 @@ void ChunkRenderer::GeometryPass(Mesh& mesh, glm::vec3 position){
 
     //set texture
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, TextureAtlasStorage::GetTexture("BaseAtlas")->GetHandle());
+    glBindTexture(GL_TEXTURE_2D, TextureAtlasStorage::GetTexture("VanillaAtlas")->GetHandle());
     geometryPass.setInt("diffuse", 0);
 
     geometryPass.setMat4("view", camera->GetView());

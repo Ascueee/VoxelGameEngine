@@ -1,7 +1,7 @@
 {
     "name": "Water",
     "id": 4,
-    "textureIds": [3,3,3,3,3,3],
+    "textureIds": [12,12,12,12,12,12],
     "blockType": "LiquidVoxel",
     "blockMesh": "Cube",
     "cullable": true

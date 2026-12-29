@@ -90,7 +90,7 @@ void GBuffer::RenderQuadToScreen(CameraController* camera, float screenWidth, fl
     glBindTexture(GL_TEXTURE_2D, gPosition);
     renderPass.setInt("gPosition", 0);
 
-    // Bind the diffuse texture stored during the geometry pass
+    //binds diffuse
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, gDiffuse);
     renderPass.setInt("gDiffuse", 1);
@@ -101,20 +101,35 @@ void GBuffer::RenderQuadToScreen(CameraController* camera, float screenWidth, fl
     renderPass.setInt("gNormal", 2);
 
     renderPass.setVec3("viewPos", camera->position);
-    
-    //set lighting shader vars
-    renderPass.setVec3("dirLight.direction", glm::normalize(glm::vec3(-0.7f, 0.7f, -0.5f)));
-    renderPass.setVec3("dirLight.ambient", glm::vec3(0.7f));
-    renderPass.setVec3("dirLight.diffuse", 1.0f, 1.0f, 1.0f);
-    renderPass.setVec3("dirLight.specular", glm::vec3(0.8f));
 
-    renderPass.setVec3("pointLights[0].position", camera->position);
-    renderPass.setVec3("pointLights[0].ambient", 0.01f, 0.01f, 0.01f);
-    renderPass.setVec3("pointLights[0].diffuse", 0.01f, 0.01f, 0.01f);
-    renderPass.setVec3("pointLights[0].specular", 0.1f, 0.1f, 0.1f);
-    renderPass.setFloat("pointLights[0].constant", 1.0f);
-    renderPass.setFloat("pointLights[0].linear", 0.0f);
-    renderPass.setFloat("pointLights[0].quadratic", 0.0f);
+    DirectionalLight sun;
+    sun.SetPosition(glm::normalize(glm::vec3(-0.7f, 0.7f, -0.5f)));
+    sun.SetColor(glm::vec3(1.0f, 1.0f, 1.0f));
+    sun.SetAmbient(glm::vec3(0.7f));
+    sun.SetSpecular(glm::vec3(0.8f));
+
+    PointLight testPointLight;
+    testPointLight.SetPosition(camera->position);
+    testPointLight.SetColor(glm::vec3(0.5f, 0.5f, 0.5f));
+    testPointLight.SetAmbient(glm::vec3(0.01f, 0.01f, 0.01f));
+    testPointLight.SetSpecular(glm::vec3(0.1f, 0.1f, 0.1f));
+    testPointLight.SetConstant(1.0f);
+    testPointLight.SetLinear(0.01f);
+    testPointLight.SetQuadratic(0.001f);
+
+    //set lighting shader vars
+    renderPass.setVec3("dirLight.direction", sun.GetPosition());
+    renderPass.setVec3("dirLight.ambient", sun.GetAmbient());
+    renderPass.setVec3("dirLight.diffuse", sun.GetColor());
+    renderPass.setVec3("dirLight.specular", sun.GetSpecular());
+
+    renderPass.setVec3("pointLights[0].position", testPointLight.GetPosition());
+    renderPass.setVec3("pointLights[0].diffuse", testPointLight.GetColor());
+    renderPass.setVec3("pointLights[0].ambient", testPointLight.GetAmbient());
+    renderPass.setVec3("pointLights[0].specular", testPointLight.GetSpecular());
+    renderPass.setFloat("pointLights[0].constant", testPointLight.GetConstant());
+    renderPass.setFloat("pointLights[0].linear", testPointLight.GetLinear());
+    renderPass.setFloat("pointLights[0].quadratic", testPointLight.GetQuadratic());
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);

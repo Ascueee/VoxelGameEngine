@@ -1,7 +1,7 @@
 {
     "name": "Sand",
     "id": 5,
-    "textureIds": [4,4,4,4,4,4],
+    "textureIds": [3,3,3,3,3,3],
     "blockType": "SolidVoxel",
     "blockMesh": "Cube",
     "cullable": true

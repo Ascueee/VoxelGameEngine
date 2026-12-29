@@ -145,10 +145,10 @@ void VoxelGrid::GenerateMesh(){
 void VoxelGrid::BuildMesh(BlockMesh* mesh, unsigned int currentBlock, glm::vec3 blockPos, VoxelFace currentFace){
     std::vector<float> vertices = mesh->GetVertices();
     std::vector<unsigned int> faceIndices = mesh->GetFaceIndices(currentFace);
-    terrainMesh.SetTexture(TextureAtlasStorage::GetTexture("BaseAtlas"));
+    terrainMesh.SetTexture(TextureAtlasStorage::GetTexture("VanillaAtlas"));
     //loop through each face and build the model
     glm::vec4 textureUVs = 
-    TextureAtlasStorage::GetTexture("BaseAtlas")->GetUV(VoxelStorage::GetVoxel(currentBlock)->GetTextureId(currentFace));
+    TextureAtlasStorage::GetTexture("VanillaAtlas")->GetUV(VoxelStorage::GetVoxel(currentBlock)->GetTextureId(currentFace));
     unsigned int baseVertex = terrainMesh.GetVertices().size() / 8;
     //Need to loop over the indices in this case top face indices
     //Then need to add the vertices to the mesh with the position offset

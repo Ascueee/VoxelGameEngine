@@ -1,7 +1,7 @@
 {
     "name": "FoliageGrass",
     "id": 8,
-    "textureIds": [8,8,8,8,8,8],
+    "textureIds": [10,10,10,10,10,10],
     "blockType": "FoliageVoxel",
     "blockMesh": "Grass",
     "cullable": false
